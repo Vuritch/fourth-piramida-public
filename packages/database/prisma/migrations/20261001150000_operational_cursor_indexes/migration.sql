@@ -1,0 +1,15 @@
+CREATE INDEX "hotels_area_name_id_idx" ON "hotels"("area", "name", "id");
+CREATE INDEX "hotel_suggestions_created_at_id_idx" ON "hotel_suggestions"("created_at" DESC, "id" DESC);
+CREATE INDEX "hotel_suggestions_partner_company_id_created_at_id_idx" ON "hotel_suggestions"("partner_company_id", "created_at" DESC, "id" DESC);
+CREATE INDEX "bookings_service_date_id_idx" ON "bookings"("service_date", "id");
+CREATE INDEX "partner_money_transfers_partner_company_id_occurred_at_id_idx" ON "partner_money_transfers"("partner_company_id", "occurred_at" DESC, "id" DESC);
+CREATE INDEX "ledger_entries_partner_company_id_posted_at_id_idx" ON "ledger_entries"("partner_company_id", "posted_at" DESC, "id" DESC);
+CREATE INDEX "ledger_entries_partner_company_id_source_entity_type_source_e_idx" ON "ledger_entries"("partner_company_id", "source_entity_type", "source_entity_id");
+CREATE INDEX "partner_statements_prepared_at_id_idx" ON "partner_statements"("prepared_at" DESC, "id" DESC);
+CREATE INDEX "partner_statements_partner_company_id_prepared_at_id_idx" ON "partner_statements"("partner_company_id", "prepared_at" DESC, "id" DESC);
+CREATE INDEX "business_messages_booking_id_created_at_id_idx" ON "business_messages"("booking_id", "created_at" DESC, "id" DESC);
+CREATE INDEX "business_messages_statement_id_created_at_id_idx" ON "business_messages"("statement_id", "created_at" DESC, "id" DESC);
+CREATE INDEX "business_messages_dispute_id_created_at_id_idx" ON "business_messages"("dispute_id", "created_at" DESC, "id" DESC);
+CREATE INDEX "disputes_updated_at_id_idx" ON "disputes"("updated_at" DESC, "id" DESC);
+CREATE INDEX "disputes_partner_company_id_updated_at_id_idx" ON "disputes"("partner_company_id", "updated_at" DESC, "id" DESC);
+CREATE INDEX "notifications_recipient_user_id_created_at_id_idx" ON "notifications"("recipient_user_id", "created_at" DESC, "id" DESC);

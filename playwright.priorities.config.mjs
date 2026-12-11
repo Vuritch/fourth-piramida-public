@@ -1,0 +1,3 @@
+import base from './playwright.config.mjs';
+export default {...base,testMatch:['priorities-remediation.spec.mjs'],outputDir:'artifacts/priorities-remediation-2026-10-27/multibrowser',reporter:[['list'],['json',{outputFile:'artifacts/priorities-remediation-2026-10-27/multibrowser.json'}]],
+ projects:[{name:'chromium',use:{browserName:'chromium'}},{name:'edge',use:{browserName:'chromium',channel:'msedge'}},{name:'firefox',use:{browserName:'firefox',...(process.env.FP_FIREFOX_EXECUTABLE?{launchOptions:{executablePath:process.env.FP_FIREFOX_EXECUTABLE}}:{})}},{name:'webkit',use:{browserName:'webkit'}}]};

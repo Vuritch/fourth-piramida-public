@@ -1,0 +1,7 @@
+"use client";
+import { useEffect, useState } from "react";
+export function useDebouncedValue(value: string, delay = 250) {
+  const [debounced, setDebounced] = useState(value.trim());
+  useEffect(() => { const timer = setTimeout(() => setDebounced(value.trim()), delay); return () => clearTimeout(timer); }, [value, delay]);
+  return debounced;
+}

@@ -1,0 +1,87 @@
+{
+	email {$ACME_EMAIL}
+	log default {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace token [REDACTED]
+					replace code [REDACTED]
+					replace secret [REDACTED]
+					replace state [REDACTED]
+					replace q [REDACTED]
+					replace search [REDACTED]
+					replace query [REDACTED]
+				}
+				request>headers>Referer replace [REDACTED]
+			}
+		}
+		exclude http.log.error.sensitive_log
+	}
+	log sensitive_error {
+		output stdout
+		include http.log.error.sensitive_log
+		format filter {
+			wrap json
+			fields {
+				request>uri replace [REDACTED_AUTH_ENDPOINT]
+				request>headers>Referer replace [REDACTED]
+			}
+		}
+	}
+}
+{$APP_DOMAIN} {
+	@regular not path /api/notifications/stream
+	encode @regular zstd gzip
+
+	@sensitive_auth path /api/auth/reset-password/* /api/auth/verify-email/* /reset-password/* /accept-invitation* /auth/accept-invite* /auth/reset-password*
+
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace token [REDACTED]
+					replace code [REDACTED]
+					replace secret [REDACTED]
+					replace state [REDACTED]
+					replace q [REDACTED]
+					replace search [REDACTED]
+					replace query [REDACTED]
+				}
+				request>headers>Referer replace [REDACTED]
+			}
+		}
+	}
+
+	log sensitive_log {
+		output stdout
+		no_hostname
+		format filter {
+			wrap json
+			fields {
+				request>uri replace [REDACTED_AUTH_ENDPOINT]
+				request>headers>Referer replace [REDACTED]
+			}
+		}
+	}
+
+	handle @sensitive_auth {
+		log_name sensitive_log
+		reverse_proxy web:3000 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000 {
+			# Caddy immediately flushes text/event-stream responses; keep disconnect cancellation enabled.
+			# Replace client-supplied forwarding with the direct peer at the trusted edge.
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto https
+		}
+	}
+}

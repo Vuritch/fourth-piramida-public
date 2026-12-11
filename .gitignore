@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+
+# Turborepo
+.turbo/
+
+# Next.js
+.next/
+.next-*/
+out/
+
+# Build output
+dist/
+.*-dist/
+build/
+coverage/
+!apps/web/app/api/platform/catalog/guide-assignments/coverage/
+
+# Generated Prisma client
+packages/database/src/generated/prisma/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local infrastructure data
+.data/
+.local/
+uploads/
+*.fpbackup
+*.fpbackup.partial
+.storage-backup.lock
+!apps/web/app/uploads/
+!apps/web/app/uploads/**
+tmp/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+playwright-report/
+playwright-artifacts/
+test-results/
+
+# Misc
+*.tsbuildinfo
+
+# Generated review evidence and benchmark reports
+/artifacts/
+/output/
+/docs/performance-results/*
+!/docs/performance-results/.gitkeep
+/Fourth-Piramida-Deep-Reaudit-*.md
+
+# Disposable local experiments
+/scratch/
+*.lnk

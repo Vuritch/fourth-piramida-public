@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+# Ignore generated/install artifacts and the intentionally untracked local env.
+# Source, tests, example config, migrations, and repository history remain scanned.
+[allowlist]
+paths = [
+  '''(^|/)(node_modules|\.local|\.next|\.git|dist|test-results|playwright-report)/''',
+  '''(^|/)\.env$'''
+]

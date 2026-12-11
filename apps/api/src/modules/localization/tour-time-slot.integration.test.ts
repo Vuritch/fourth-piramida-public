@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { randomUUID } from "node:crypto";
+import { database } from "../../database.js";
+import { LocalizationService, invalidateLocalization } from "./localization.service.js";
+import { createUiTranslator, uiMessageId } from "@fourth-piramida/localization";
+import { pdfLocale } from "../documents/document-pdf.service.js";
+import { documentTranslator } from "../documents/document-template.js";
+
+const url = process.env["TEST_DATABASE_URL"];
+const isolated = Boolean(url && /^fp_test_[a-z0-9_]+$/.test(new URL(url).searchParams.get("schema") ?? ""));
+test("Tour Time Slot naming honors saved legacy translations, current overrides, documents and historical notifications", {skip:!isolated}, async t => {
+  t.after(() => database.$disconnect());
+  const user = await database.user.create({data:{name:"Naming reviewer",email:`naming-${randomUUID()}@example.invalid`,role:"PLATFORM_ADMIN"}});
+  await database.platformLanguage.upsert({where:{code:"en"},create:{code:"en",name:"English",nativeName:"English",direction:"LTR",isEnabled:true,isDefault:true,isSource:true},update:{isEnabled:true,isDefault:true,isSource:true}});
+  await database.platformLanguage.upsert({where:{code:"ar"},create:{code:"ar",name:"Arabic",nativeName:"العربية",direction:"RTL",isEnabled:true},update:{isEnabled:true}});
+  await database.uiTranslation.create({data:{languageCode:"ar",key:uiMessageId("Departure time"),value:"وقت المغادرة",updatedByUserId:user.id}});
+  invalidateLocalization();
+  const service = new LocalizationService(), first = await service.bootstrap("ar",null);
+  assert.equal(first.messages[uiMessageId("Tour Time Slot")],"الفترة الزمنية للرحلة");
+  const translator = createUiTranslator(first.messages,first.templates);
+  assert.equal(translator("Departure time"),"الفترة الزمنية للرحلة");
+  assert.equal(translator("{name}",{name:"Departure Tours"}),"Departure Tours");
+  assert.equal(documentTranslator(await pdfLocale("ar",user.id))("Tour Time Slot"),"الفترة الزمنية للرحلة");
+  const english = await service.bootstrap("en",null), en = createUiTranslator(english.messages,english.templates);
+  assert.equal(en("FP-1: Missing passport. Upload required documents before departure to avoid automatic cancellation and policy fees."),"FP-1: Missing passport. Upload required documents before the tour time slot to avoid automatic cancellation and policy fees.");
+  await database.uiTranslation.create({data:{languageCode:"ar",key:uiMessageId("Tour Time Slot"),value:"موعد الجولة المعتمد",updatedByUserId:user.id}});
+  invalidateLocalization();
+  assert.equal((await service.bootstrap("ar",null)).messages[uiMessageId("Tour Time Slot")],"موعد الجولة المعتمد");
+  assert.equal(documentTranslator(await pdfLocale("ar",user.id))("Tour Time Slot"),"موعد الجولة المعتمد");
+  await database.uiTranslation.update({where:{languageCode_key:{languageCode:"ar",key:uiMessageId("Tour Time Slot")}},data:{value:"وقت المغادرة"}});
+  invalidateLocalization();
+  assert.equal((await service.bootstrap("ar",null)).messages[uiMessageId("Tour Time Slot")],"الفترة الزمنية للرحلة");
+  assert.equal(documentTranslator(await pdfLocale("ar",user.id))("Tour Time Slot"),"الفترة الزمنية للرحلة");
+});

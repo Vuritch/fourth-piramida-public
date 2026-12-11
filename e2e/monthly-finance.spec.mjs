@@ -1,0 +1,70 @@
+import {test,expect} from '@playwright/test';
+import {randomUUID} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {createPrismaClient} from '../packages/database/dist/client.js';
+import {financeMonth,shiftMonth} from '../packages/access/dist/index.js';
+import {resetAuthRateLimits} from './test-fixtures.mjs';
+const db=createPrismaClient(process.env.TEST_DATABASE_URL),req=createRequire(new URL('../apps/api/package.json',import.meta.url));
+const {hashPassword}=await import(pathToFileURL(req.resolve('better-auth/crypto')).href);
+const monthly=await import('../apps/api/dist/modules/finance/monthly-finance.service.js'),core=await import('../apps/api/dist/modules/wallet/wallet-core.js');
+const password='Fictional-monthly-finance-2026!',evidence=process.env.FINANCE_TEST_EVIDENCE;
+let admin,partner,company,serverErrors=[];
+test.beforeAll(async()=>{
+  await db.platformLanguage.upsert({where:{code:'en'},create:{code:'en',name:'English',nativeName:'English',direction:'LTR',isEnabled:true},update:{isEnabled:true}});
+  await db.settlementCurrency.upsert({where:{code:'USD'},create:{code:'USD',displayName:'US Dollar',isEnabled:true},update:{isEnabled:true}});
+  const hash=await hashPassword(password);
+  async function user(role,partnerCompanyId=null){const u=await db.user.create({data:{name:'Monthly browser user',email:`${randomUUID()}@example.invalid`,emailVerified:true,role,partnerCompanyId,preferredLanguageCode:'en'}});await db.account.create({data:{userId:u.id,accountId:u.id,providerId:'credential',password:hash}});return u;}
+  admin=await user('PLATFORM_ADMIN');company=await db.partnerCompany.create({data:{legalName:'Monthly Browser Partner',status:'ACTIVE',negativeWalletWarningEnabled:true}});partner=await user('PARTNER_ADMIN',company.id);
+  await core.walletTransaction(company.id,tx=>core.operation(tx,{partnerId:company.id,action:'BROWSER_FUNDING',requestId:randomUUID(),fields:[],actorId:admin.id,sourceType:'BROWSER_FIXTURE',sourceId:randomUUID(),reason:'Fictional verified funding'},[{account:'WALLET',currency:'USD',amount:20000n},{account:'OFFLINE_CLEARING',currency:'USD',amount:-20000n}]));
+  const previous=shiftMonth(financeMonth(),-1);
+  const charge=(amount,postedAt)=>db.ledgerEntry.create({data:{partnerCompanyId:company.id,currencyCode:'USD',type:'MANUAL_ADJUSTMENT',signedAmount:amount,origin:'PLATFORM_ADMIN',createdByUserId:admin.id,sourceEntityType:'BROWSER_FIXTURE',sourceEntityId:randomUUID(),idempotencyKey:randomUUID(),postedAt,memo:'Fictional monthly charge'}});
+  await charge('500.00',new Date(previous+'-15T12:00:00Z'));await monthly.closePartnerFinanceMonth(company.id,previous,'USD');await charge('75.00',new Date());
+});
+test.beforeEach(async({page})=>{serverErrors=[];page.on("response",r=>{if(r.status()>=500&&r.url().includes("/api/"))serverErrors.push(r.status()+" "+r.url());});await resetAuthRateLimits(db);});
+test.afterEach(()=>expect(serverErrors).toEqual([]));
+test.afterAll(async()=>{await db.$disconnect();});
+async function login(page,user){await page.goto('/login');await page.getByLabel('Email address',{exact:false}).fill(user.email);await page.getByLabel('Password',{exact:true}).fill(password);await page.getByRole('button',{name:'Sign in to Workspace',exact:true}).click();await expect(page).not.toHaveURL(/\/login$/);}
+test('Partner monthly overview, selected periods, two conditional cards and live clearance',async({page})=>{
+  await login(page,partner);await page.goto('/partner/wallet');await expect(page.getByRole('main').locator('[data-negative-wallet-warning]')).toBeVisible();
+  await page.screenshot({path:evidence+'/partner-wallet-warning.png',fullPage:true});
+  await page.goto('/partner/finance');
+  const main=page.getByRole('main');await expect(main.locator('[data-negative-wallet-warning]')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Toggle Wallet Menu'})).toContainText('-$300');
+  await expect(main.getByLabel('Financial period').first()).toContainText('Current Month');
+  await expect(main.getByRole('button',{name:'Submit Payment Proof',exact:true})).toHaveCount(0);
+  await expect(main.getByRole('button',{name:'Payment Proofs',exact:true})).toHaveCount(0);
+  const summary=await (await page.request.get('/api/partner/bookings/monthly-summary')).json();expect(summary.data.selected.amountUsd).toBe('75.00');expect(summary.data.overdueUsd).toBe('300.00');
+  await main.getByLabel('Financial period').first().click();await page.getByRole('menuitem',{name:/^Previous Month/}).click();
+  await expect(main.getByLabel('Financial period').last()).toContainText('Previous Month');
+  const exportResponse=await page.request.get('/api/partner/bookings/monthly-export?period=PREVIOUS_MONTH');expect(exportResponse.status()).toBe(200);expect(await exportResponse.text()).toContain('MONTHLY_WALLET_TRANSFER');
+  await main.getByRole('button',{name:'Payment Terms',exact:true}).click();await expect(main.locator('[data-monthly-due-card]')).toContainText('75.00');await expect(main.locator('[data-monthly-overdue-card]')).toContainText('300.00');
+  await page.screenshot({path:evidence+'/partner-monthly-overdue.png',fullPage:true});
+  await core.walletTransaction(company.id,tx=>core.operation(tx,{partnerId:company.id,action:'BROWSER_REPAYMENT',requestId:randomUUID(),fields:[],actorId:admin.id,sourceType:'BROWSER_FIXTURE',sourceId:randomUUID(),reason:'Fictional overdue repayment'},[{account:'WALLET',currency:'USD',amount:40000n},{account:'OFFLINE_CLEARING',currency:'USD',amount:-40000n}]));
+  await page.evaluate(()=>{window.dispatchEvent(new Event('wallet:updated'));});
+  await expect(main.locator('[data-monthly-overdue-card]')).toHaveCount(0,{timeout:25000});await expect(main.locator('[data-monthly-due-card]')).toBeVisible();await expect(main.locator('[data-negative-wallet-warning]')).toHaveCount(0,{timeout:25000});
+  await page.screenshot({path:evidence+'/partner-monthly-cleared.png',fullPage:true});
+});
+test('Admin Create Partner replaces billing type with a disabled warning toggle',async({page})=>{
+  await login(page,admin);await page.goto('/partners');
+  await page.getByRole('button',{name:/Onboard New Partner/i}).first().click();
+  const dialog=page.getByRole('dialog');await expect(dialog.getByRole('switch',{name:'Apply Negative Wallet Warning'})).not.toBeChecked();
+  await expect(dialog.getByText('Account Type',{exact:true})).toHaveCount(0);await expect(dialog.getByText('Pre-funded (Wallet)',{exact:true})).toHaveCount(0);
+  await dialog.getByRole('switch',{name:'Apply Negative Wallet Warning'}).check();await expect(dialog.getByRole('switch',{name:'Apply Negative Wallet Warning'})).toBeChecked();
+  await page.screenshot({path:evidence+'/create-partner-warning-toggle.png',fullPage:true});
+});
+test('Admin filters and warning status APIs enforce the selected partner',async({page})=>{
+  await login(page,admin);await page.goto(`/finance?partnerId=${company.id}`);
+  await expect(page.getByRole('main').getByLabel('Financial period').first()).toContainText('Current Month');
+  await core.walletTransaction(company.id,tx=>core.operation(tx,{partnerId:company.id,action:'BROWSER_NEGATIVE_WARNING',requestId:randomUUID(),fields:[],actorId:admin.id,sourceType:'BROWSER_FIXTURE',sourceId:randomUUID(),reason:'Fictional negative balance display'},[{account:'WALLET',currency:'USD',amount:-20000n},{account:'OFFLINE_CLEARING',currency:'USD',amount:20000n}]));
+  await db.booking.create({data:{partnerCompanyId:company.id,approvalStatus:'SUBMITTED',leadGuestName:'Monthly warning guest',adultCount:1,serviceDate:new Date(),createdByUserId:partner.id,updatedByUserId:partner.id}});
+  await page.goto('/bookings');const partnerName=page.getByRole('main').getByText('Monthly Browser Partner',{exact:true}).first();await expect(partnerName).toBeVisible();await expect(partnerName.locator('..')).toHaveClass(/text-rose/);
+  await page.screenshot({path:evidence+'/admin-booking-warning-name.png',fullPage:true});
+  await db.partnerCompany.update({where:{id:company.id},data:{negativeWalletWarningEnabled:false}});
+  const response=await page.request.get(`/api/platform/bookings/partner-wallet-warnings?ids=${company.id}`);expect(response.status()).toBe(200);expect((await response.json()).data[0].warningActive).toBe(false);
+  const rate=await page.request.post('/api/platform/finance/currencies/EUR/rates',{data:{unitsPerUsd:'2',referenceRate:null,referenceSource:null}});expect(rate.status()).toBe(400);
+  const currencies=(await(await page.request.get('/api/platform/finance/currencies')).json()).data,old=currencies.find(c=>c.code==='EUR')?.currentRate?.id??null;
+  const payload={unitsPerUsd:'2.00000000',referenceRate:null,referenceSource:null,expectedRateId:old,confirmed:true,reason:'Fictional browser verified general rate'};
+  const saved=await page.request.post('/api/platform/finance/currencies/EUR/rates',{data:payload});expect(saved.status()).toBe(201);
+  const stale=await page.request.post('/api/platform/finance/currencies/EUR/rates',{data:payload});expect(stale.status()).toBe(400);
+});

@@ -1,0 +1,5 @@
+# Reviewed localhost showcase links, introduced as literal fixture strings rather
+# than generated/stored authentication credentials. Ignore only these two exact
+# historical findings; new commits, lines and secrets remain subject to scanning.
+90d68fdc3e3bbaed3137b247e2408091c9f3226a:scripts/dispatch-all-email-cases.mjs:generic-api-key:260
+90d68fdc3e3bbaed3137b247e2408091c9f3226a:scripts/dispatch-all-email-cases.mjs:generic-api-key:354

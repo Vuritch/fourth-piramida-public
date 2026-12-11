@@ -1,0 +1,150 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import { createPrismaClient } from "../packages/database/dist/client.js";
+import { selectOption, resetAuthRateLimits } from "./test-fixtures.mjs";
+
+const database = createPrismaClient(process.env.TEST_DATABASE_URL);
+const apiRequire = createRequire(new URL("../apps/api/package.json", import.meta.url));
+const { hashPassword } = await import(pathToFileURL(apiRequire.resolve("better-auth/crypto")).href);
+const suffix = randomUUID().replaceAll("-", "");
+const password = "partner-group-ui-test-password";
+let admin, agencies, mobileGroup;
+test.beforeAll(async () => {
+  const source = await database.platformLanguage.findFirstOrThrow({ where: { isSource: true } });
+  admin = await database.user.create({ data: { name: "Group reviewer", email: `groups-${suffix}@example.invalid`, role: "PLATFORM_ADMIN", emailVerified: true, preferredLanguageCode: source.code } });
+  await database.account.create({ data: { accountId: admin.id, userId: admin.id, providerId: "credential", password: await hashPassword(password) } });
+  agencies = await Promise.all(["Alpha", "Beta", "Outside"].map((name) => database.partnerCompany.create({ data: {
+    legalName: `Agency ${name} ${suffix}`, displayName: `Agency ${name} ${suffix}`, status: "ACTIVE",
+  } })));
+  mobileGroup = await database.partnerGroup.create({ data: { name: `Polish agencies ${suffix}`, description: "Agencies offering tours to Polish-speaking guests." } });
+  await database.partnerGroupMembership.createMany({ data: agencies.slice(0, 2).map((agency) => ({ groupId: mobileGroup.id, partnerCompanyId: agency.id })) });
+});
+test.beforeEach(async () => { await resetAuthRateLimits(database); });
+test.afterAll(async () => { await database.$disconnect(); });
+async function login(page) {
+  await page.goto("/login");
+  await page.getByLabel("Email address", { exact: false }).fill(admin.email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in to Workspace", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/login/); await page.goto("/partner-groups");
+}
+async function accessibility(page, popup = false) {
+  const builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]);
+  if (popup) builder.include('[data-slot="dialog-content"]');
+  else builder.include("main");
+  const result = await builder.analyze();
+  expect(result.violations.filter((item) => ["serious", "critical"].includes(item.impact))).toEqual([]);
+}
+
+test("group directory manages members, edits, archive and restore through focused popups", async ({ page }) => {
+  const errors = []; page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 1440, height: 1000 }); await login(page);
+  await expect(page.getByLabel("Group name", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "New group", exact: true }).click();
+  let dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Save group", exact: true })).toBeDisabled();
+  await dialog.getByLabel("Group name", { exact: true }).fill(`VIP agencies ${suffix}`);
+  await dialog.getByLabel("Description (optional)", { exact: true }).fill("Selected agencies for private experiences.");
+  await dialog.getByLabel("Change reason", { exact: true }).fill("Create a reusable VIP agency list");
+  await accessibility(page, true);
+  await page.screenshot({ path: ".local/partner-groups-create.png", animations: "disabled" });
+  await dialog.getByRole("button", { name: "Save group", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const group = await database.partnerGroup.findFirstOrThrow({ where: { name: `VIP agencies ${suffix}` } });
+  const detail = page.getByRole("region", { name: "Selected group", exact: true });
+  await expect(detail.getByRole("heading", { name: group.name, exact: true })).toBeVisible();
+  await expect(detail.getByText("No members yet", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add partners", exact: true }).click(); dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Search partners", { exact: true }).fill(suffix);
+  await dialog.getByRole("checkbox", { name: `Select ${agencies[0].displayName}`, exact: true }).check();
+  await dialog.getByRole("checkbox", { name: `Select ${agencies[1].displayName}`, exact: true }).check();
+  await dialog.getByLabel("Change reason", { exact: true }).fill("Give these agencies shared VIP tour access");
+  await accessibility(page, true);
+  await dialog.getByRole("button", { name: "Add selected", exact: true }).click();
+  await expect(detail.getByText(agencies[0].displayName, { exact: true })).toBeVisible();
+  await expect(detail.getByText(agencies[1].displayName, { exact: true })).toBeVisible();
+  await expect(detail.getByText(agencies[2].displayName, { exact: true })).toHaveCount(0);
+  expect(await database.partnerGroupMembership.count({ where: { groupId: group.id } })).toBe(2);
+  await page.getByRole("button", { name: "Dismiss message", exact: true }).click();
+  await accessibility(page);
+  await page.screenshot({ path: ".local/partner-groups-desktop.png", animations: "disabled" });
+  await page.getByRole("button", { name: "Add partners", exact: true }).click(); dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Search partners", { exact: true }).fill(suffix);
+  await expect(dialog.getByRole("checkbox", { name: `Select ${agencies[0].displayName}`, exact: true })).toHaveCount(0);
+  await expect(dialog.getByRole("checkbox", { name: `Select ${agencies[2].displayName}`, exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await detail.getByRole("button", { name: "Edit group", exact: true }).click(); dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Group name", { exact: true }).fill(`Premium agencies ${suffix}`);
+  await dialog.getByLabel("Change reason", { exact: true }).fill("Clarify the agency segment name");
+  await dialog.getByRole("button", { name: "Save group", exact: true }).click();
+  await expect(detail.getByRole("heading", { name: `Premium agencies ${suffix}`, exact: true })).toBeVisible();
+  await detail.getByRole("button", { name: "Group actions", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Archive group", exact: true }).click(); dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Change reason", { exact: true }).fill("Temporarily suspend this agency segment");
+  await dialog.getByRole("button", { name: "Archive group", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Group status", exact: true })).toHaveAttribute("data-value", "ARCHIVED");
+  await expect(detail.getByRole("button", { name: "Add partners", exact: true })).toBeDisabled();
+  expect(await database.partnerGroupMembership.count({ where: { groupId: group.id } })).toBe(2);
+  await detail.getByRole("button", { name: "Group actions", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Restore group", exact: true }).click(); dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Change reason", { exact: true }).fill("Reactivate the premium agency segment");
+  await dialog.getByRole("button", { name: "Restore group", exact: true }).click();
+  await expect(detail.getByRole("button", { name: "Add partners", exact: true })).toBeEnabled();
+  await detail.getByRole("checkbox", { name: "Select visible members", exact: true }).check();
+  await detail.getByRole("button", { name: /^Remove selected/ }).click(); dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(agencies[0].displayName, { exact: true })).toBeVisible();
+  await dialog.getByLabel("Change reason", { exact: true }).fill("Remove agencies from this access segment");
+  await dialog.getByRole("button", { name: "Remove selected", exact: true }).click();
+  await expect(detail.getByText("No members yet", { exact: true })).toBeVisible();
+  expect(await database.partnerGroupMembership.count({ where: { groupId: group.id } })).toBe(0);
+  expect(await database.administrativeAuditEvent.count({ where: { entityId: group.id } })).toBe(6);
+  expect(errors).toEqual([]);
+});
+
+test("group popups retain edits after failed saves and let partner lookup retry", async ({ page }) => {
+  await login(page); await page.getByRole("button", { name: "New group", exact: true }).click();
+  let dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Group name", { exact: true }).fill(`Recovery agencies ${suffix}`);
+  await dialog.getByLabel("Change reason", { exact: true }).fill("Create a group with retained form inputs");
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Close this form?", exact: true }) }).getByRole("button", { name: "Keep editing", exact: true }).click();
+  await page.route("**/api/platform/partner-groups", (route) => route.request().method() === "POST" ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ message: "Unable to save group." }) }) : route.continue());
+  await dialog.getByRole("button", { name: "Save group", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("Unable to save group.");
+  await expect(dialog.getByLabel("Group name", { exact: true })).toHaveValue(`Recovery agencies ${suffix}`);
+  await page.unroute("**/api/platform/partner-groups");
+  await dialog.getByRole("button", { name: "Save group", exact: true }).click();
+  let failLookup = true;
+  await page.route("**/api/platform/partner-groups/*/members?*available=1*", (route) => failLookup ? route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ message: "Available partners could not be loaded." }) }) : route.continue());
+  await page.getByRole("button", { name: "Add partners", exact: true }).click(); dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("alert")).toContainText("Available partners could not be loaded.");
+  await expect(dialog.getByRole("button", { name: "Add selected", exact: true })).toBeDisabled();
+  failLookup = false; await dialog.getByRole("button", { name: "Retry", exact: true }).click();
+  await dialog.getByLabel("Search partners", { exact: true }).fill(suffix);
+  await expect(dialog.getByRole("checkbox", { name: `Select ${agencies[0].displayName}`, exact: true })).toBeVisible();
+});
+
+test("group page and popups fit mobile, dark theme and RTL layouts", async ({ page }) => {
+  await login(page);
+  await selectOption(page.getByRole("combobox", { name: "Group status", exact: true }), "ALL");
+  await page.getByLabel("Search groups", { exact: true }).fill(mobileGroup.name);
+  await expect(page.getByRole("region", { name: "Selected group", exact: true }).getByRole("heading", { name: mobileGroup.name, exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.dir = "rtl"; document.documentElement.classList.add("dark"); });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const heading = await page.getByRole("region", { name: "Selected group", exact: true }).getByRole("heading", { name: mobileGroup.name, exact: true }).boundingBox();
+  const groupBox = await page.getByRole("region", { name: "Selected group", exact: true }).boundingBox();
+  expect(heading.x).toBeGreaterThanOrEqual(groupBox.x);
+  expect(heading.x + heading.width).toBeLessThanOrEqual(groupBox.x + groupBox.width);
+  await accessibility(page);
+  await page.screenshot({ path: ".local/partner-groups-mobile-rtl.png", animations: "disabled" });
+  await page.getByRole("button", { name: "Edit group", exact: true }).click();
+  const dialog = page.getByRole("dialog"), viewport = page.viewportSize(), box = await dialog.boundingBox();
+  expect(box.x).toBeGreaterThan(0); expect(box.y).toBeGreaterThan(0);
+  expect(box.x + box.width).toBeLessThan(viewport.width); expect(box.y + box.height).toBeLessThan(viewport.height);
+  await accessibility(page, true);
+  await page.screenshot({ path: ".local/partner-groups-mobile-popup.png", animations: "disabled" });
+});

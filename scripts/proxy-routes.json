@@ -1,0 +1,1494 @@
+[
+  {
+    "route": "apps/web/app/api/partner/bookings/[bookingId]/passenger-identities/reveal/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/change-request/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/document-check/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/documents/[documentId]/route.ts",
+    "methods": [
+      "GET",
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/documents/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/duplicate-check/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/quote/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/route.ts",
+    "methods": [
+      "GET",
+      "PATCH",
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/submit/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/[draftId]/withdraw/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/drafts/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/dues/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/partner-balances/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/partner-ledger/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/partner-transfers/[transferId]/receipt/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/partner-transfers/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/payment-requests/[requestId]/receipt/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/payment-requests/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/receipts/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/payment-methods/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/payment-terms/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/products/[productId]/age-bands/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/products/[productId]/booking-dates/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/products/[productId]/document-requirements/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/products/[productId]/guest-languages/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/products/[productId]/passenger-fields/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/products/[productId]/window/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/quote-preview/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/settlement-currencies/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/admin-corrections/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/cancellation-preview/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/cancellation-request/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/cancellation-review/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/cancellation-withdraw/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/collection-receipts/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/collection-summary/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/collections/[collectionId]/receipt/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/collections/[collectionId]/reverse/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/collections/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/exception-history/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/exception/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/pickup-assignment/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/requirements/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/[bookingId]/withdraw/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/submitted/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/summary/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/catalog/[productId]/gallery/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/catalog/categories/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/catalog/lookup/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/catalog/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/disputes/[disputeId]/actions/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/disputes/[disputeId]/attachments/[attachmentId]/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/disputes/[disputeId]/attachments/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/disputes/[disputeId]/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/disputes/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/me/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/me/settlement-currencies/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/messages/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/overview/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/reports/summary/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/search/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/statements/[statementId]/actions/[action]/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/statements/[statementId]/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/statements/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/audit/events/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/[bookingId]/passenger-identities/reveal/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/allocation-lookup/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/bulk-complete/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/change-request/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/document-check/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/documents/[documentId]/route.ts",
+    "methods": [
+      "GET",
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/documents/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/duplicate-check/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/quote/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/route.ts",
+    "methods": [
+      "GET",
+      "PATCH",
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/submit/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/[draftId]/withdraw/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/drafts/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/financial-reviews/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/payment-methods/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/pickup-desk/export/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/pickup-desk/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/products/[productId]/age-bands/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/products/[productId]/booking-dates/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/products/[productId]/document-requirements/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/products/[productId]/guest-languages/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/products/[productId]/passenger-fields/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/products/[productId]/window/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/quote-preview/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/settlement-currencies/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/adjustment-preview/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/admin-corrections/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/cancellation-preview/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/cancellation-request/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/cancellation-review/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/cancellation-withdraw/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/collection-receipts/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/collection-summary/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/collections/[collectionId]/fx-conversion/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/collections/[collectionId]/receipt/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/collections/[collectionId]/correct/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/collections/[collectionId]/reverse/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/collections/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/complete/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/confirm/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/exception-decision/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/exception-history/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/exception/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/no-show-request/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/pickup-assignment/route.ts",
+    "methods": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/ready-to-complete/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/reconcile-collections/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/reject/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/request-changes/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/requirements/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/requirements/waive/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/submitted/[bookingId]/withdraw/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/summary/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/categories/[categoryId]/translations/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/[id]/route.ts",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/conflicts/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/copy-day/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/coverage/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/delete-schedule/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/overview/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/repeat-weekly/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guide-assignments/schedule-rule/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guides/[id]/route.ts",
+    "methods": [
+      "PATCH"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guides/[id]/unavailability/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/guides/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/media/upload/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/platform-date-stop-sells/[serviceDate]/route.ts",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/platform-date-stop-sells/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/access/preview/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/age-bands/route.ts",
+    "methods": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/availability/route.ts",
+    "methods": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/availability/stop-sell/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/availability/suspension/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/availability/window/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/departures/cancel-preflight/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/departures/cancel/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/departures/move-preflight/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/departures/move/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/document-requirements/route.ts",
+    "methods": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/duplicate/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/exception-rules/history/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/exception-rules/route.ts",
+    "methods": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/media/[mediaId]/route.ts",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/media/cover/route.ts",
+    "methods": [
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/media/gallery/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/media/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/options/[groupId]/choices/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/options/[groupId]/route.ts",
+    "methods": [
+      "DELETE",
+      "PATCH"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/options/choices/[choiceId]/base-prices/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/options/choices/[choiceId]/history/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/options/choices/[choiceId]/partner-prices/[partnerCompanyId]/[unit]/route.ts",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/options/choices/[choiceId]/partner-prices/[partnerCompanyId]/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/options/choices/[choiceId]/route.ts",
+    "methods": [
+      "DELETE",
+      "PATCH"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/options/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/partner-simulation/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/passenger-fields/route.ts",
+    "methods": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/price-components/[componentId]/base-prices/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/price-components/[componentId]/history/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/price-components/[componentId]/route.ts",
+    "methods": [
+      "PATCH"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/price-components/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/readiness/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/[productId]/translations/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/lookup/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/products/bulk-landing-price/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/promotions/[promotionId]/route.ts",
+    "methods": [
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/catalog/promotions/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/disputes/[disputeId]/actions/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/disputes/[disputeId]/attachments/[attachmentId]/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/disputes/[disputeId]/attachments/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/disputes/[disputeId]/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/disputes/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/adjustments/[entryId]/reverse/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/currencies/[code]/rates/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/currencies/[code]/route.ts",
+    "methods": [
+      "PATCH"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/currencies/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/adjustments/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/balances/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/dues/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/ledger/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/payment-terms/route.ts",
+    "methods": [
+      "GET",
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/receipts/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/sweep-credits/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/transfers/[transferId]/receipt/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/transfers/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/payment-methods/[code]/route.ts",
+    "methods": [
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/payment-methods/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/sweep-credits/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/payment-requests/[requestId]/approve/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/payment-requests/[requestId]/decline/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/payment-requests/[requestId]/receipt/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/payment-requests/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/transfers/[transferId]/reverse/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/languages/[code]/catalog/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/languages/[code]/history/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/languages/[code]/import/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/languages/[code]/package/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/languages/[code]/route.ts",
+    "methods": [
+      "PATCH"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/languages/[code]/template/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/languages/[code]/translations/[key]/route.ts",
+    "methods": [
+      "PUT"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/languages/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/mail-delivery/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/messages/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/operations/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/operations/storage/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/operations/storage/reconciliation/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/operations/storage/files/route.ts",
+    "methods": [
+      "GET",
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/operations/storage/files/bulk-delete/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/operations/storage/files/download/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/overview/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partner-groups/[groupId]/access-preview/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partner-groups/[groupId]/activity/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partner-groups/[groupId]/duplicate/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partner-groups/[groupId]/members/export/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partner-groups/[groupId]/tours/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partners/[partnerId]/operators/[operatorId]/reset-password/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partners/[partnerId]/operators/[operatorId]/route.ts",
+    "methods": [
+      "DELETE"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partners/[partnerId]/operators/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partners/[partnerId]/operators/team/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partners/[partnerId]/reset-password/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partners/export/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partners/lookup/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/partners/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/reports/summary/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/search/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/statements/[statementId]/actions/[action]/route.ts",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/statements/[statementId]/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/statements/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/monthly-summary/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/monthly-cutover-preview/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/monthly-summary/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/bookings/partner-wallet-warnings/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/platform/finance/partners/[partnerId]/monthly-export/route.ts",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "route": "apps/web/app/api/partner/bookings/monthly-export/route.ts",
+    "methods": [
+      "GET"
+    ]
+  }
+]

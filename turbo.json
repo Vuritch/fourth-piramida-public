@@ -1,0 +1,28 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": ["DATABASE_URL", "TEST_DATABASE_URL", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "WEB_ORIGIN", "API_INTERNAL_URL", "HOST", "PORT", "SMTP_HOST", "SMTP_PORT", "SMTP_FROM", "NODE_ENV", "NEXT_TELEMETRY_DISABLED", "REQUIRE_PLATFORM_MFA", "API_RUN_JOBS", "BOOKING_PUSH_ENABLED"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
+    "test": {
+      "dependsOn": ["^test"],
+      "cache": false,
+      "passThroughEnv": ["TEST_DATABASE_URL", "RELEASE_KNOWN_FAILURES"]
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}

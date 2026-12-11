@@ -1,0 +1,25 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Security patches for application and transitive dependencies. Validate and
+# generate the Prisma client in CI after changing its tooling pins.
+overrides:
+  deepmerge-ts: 8.0.2
+  mysql2: 3.24.5
+  next: 16.4.6
+  body-parser: 2.4.0
+  fast-uri: 3.1.9
+  sharp: 0.35.5
+  source-map-js: 1.2.2
+  qs: 6.16.1
+  effect: 3.22.5
+
+allowBuilds:
+  esbuild: true
+  "@prisma/engines": true
+  prisma: true
+
+minimumReleaseAgeExclude:
+  - mysql2@3.24.5
+  - nodemailer@10.1.4

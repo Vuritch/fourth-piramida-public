@@ -1,0 +1,22 @@
+-- Validate after the short constraint-add operations have committed.
+SET lock_timeout = '5s';
+SET statement_timeout = '5min';
+ALTER TABLE "booking_commercial_snapshots" VALIDATE CONSTRAINT "booking_commercial_snapshots_settlement_currency_code_fkey";
+ALTER TABLE "booking_commercial_revisions" VALIDATE CONSTRAINT "booking_commercial_revisions_settlement_currency_code_fkey";
+ALTER TABLE "ledger_daily_totals" VALIDATE CONSTRAINT "ledger_daily_totals_currency_code_fkey";
+ALTER TABLE "partner_financial_period_locks" VALIDATE CONSTRAINT "partner_financial_period_locks_currency_code_fkey";
+ALTER TABLE "partner_money_transfers" VALIDATE CONSTRAINT "partner_money_transfers_currency_code_fkey";
+ALTER TABLE "payment_reminders" VALIDATE CONSTRAINT "payment_reminders_currency_code_fkey";
+ALTER TABLE "booking_exception_cases" VALIDATE CONSTRAINT "booking_exception_cases_currency_code_fkey";
+ALTER TABLE "booking_commercial_snapshots" VALIDATE CONSTRAINT "booking_commercial_snapshots_settlement_currency_code_format_check";
+ALTER TABLE "booking_commercial_revisions" VALIDATE CONSTRAINT "booking_commercial_revisions_settlement_currency_code_format_check";
+ALTER TABLE "booking_customer_collections" VALIDATE CONSTRAINT "booking_customer_collections_currency_code_format_check";
+ALTER TABLE "booking_exception_cases" VALIDATE CONSTRAINT "booking_exception_cases_currency_code_format_check";
+ALTER TABLE "ledger_daily_totals" VALIDATE CONSTRAINT "ledger_daily_totals_currency_code_format_check";
+ALTER TABLE "live_fx_observations" VALIDATE CONSTRAINT "live_fx_observations_base_currency_code_format_check";
+ALTER TABLE "live_fx_observations" VALIDATE CONSTRAINT "live_fx_observations_quote_currency_code_format_check";
+ALTER TABLE "partner_financial_period_locks" VALIDATE CONSTRAINT "partner_financial_period_locks_currency_code_format_check";
+ALTER TABLE "partner_money_transfers" VALIDATE CONSTRAINT "partner_money_transfers_currency_code_format_check";
+ALTER TABLE "payment_reminders" VALIDATE CONSTRAINT "payment_reminders_currency_code_format_check";
+RESET lock_timeout;
+RESET statement_timeout;

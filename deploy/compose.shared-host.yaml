@@ -1,0 +1,7 @@
+services:
+  edge:
+    profiles: [bundled-edge]
+    ports: !reset []
+  web:
+    ports:
+      - "127.0.0.1:${HOST_WEB_PORT:-13000}:3000"

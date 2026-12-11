@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { randomUUID } from "node:crypto";
+const url = process.env["TEST_DATABASE_URL"];
+test("Assigned booking staff submit monthly bookings without company-wide balances or Wallet holds", { skip: !url || !/^fp_test_/.test(new URL(url).searchParams.get("schema") ?? "") }, async () => {
+  process.env["DATABASE_URL"] = url!; process.env["REQUIRE_PLATFORM_MFA"] = "false";
+  const { database: db } = await import("../../database.js"), { auth } = await import("../../auth.js"), { createApp } = await import("../../app.js");
+  const { WalletFundingService, WalletProofService } = await import("../wallet/wallet-funding.js"), { balance } = await import("../wallet/wallet-core.js");
+  const { presetPermissions } = await import("@fourth-piramida/access");
+  const owner = await db.user.create({ data: { name: "Fictional funding owner", email: `funding-owner-${randomUUID()}@example.invalid`, emailVerified: true, role: "PLATFORM_ADMIN" } });
+  const company = await db.partnerCompany.create({ data: { legalName: `Staff funding ${randomUUID()}`, status: "ACTIVE" } });
+  const role = await db.accessRole.create({ data: { workspace: "PARTNER", partnerCompanyId: company.id, name: "Assigned booking staff", bookingScope: "ASSIGNED", permissions: presetPermissions("BOOKING", "PARTNER") } });
+  const staff = await db.user.create({ data: { name: "Fictional booking employee", email: `booking-employee-${randomUUID()}@example.invalid`, emailVerified: true, role: "PARTNER_STAFF", partnerCompanyId: company.id, accessRoleId: role.id } });
+  const password = "Fictional-booking-employee-password!"; await db.account.create({ data: { userId: staff.id, accountId: staff.id, providerId: "credential", password: await (await auth.$context).password.hash(password) } });
+  await db.settlementCurrency.upsert({ where: { code: "USD" }, update: { isEnabled: true }, create: { code: "USD", displayName: "US Dollar", isEnabled: true } });
+  const category = await db.productCategory.create({ data: { code: `STAFF_${randomUUID().slice(0, 8).toUpperCase()}`, name: "Fictional staff booking tours" } });
+  const product = await db.product.create({ data: { code: `STAFF_${randomUUID().slice(0, 8).toUpperCase()}`, categoryId: category.id, name: "Fictional staff wallet tour", serviceLocation: "Cairo", bookingUnit: "PER_PERSON", durationMinutes: 60, guideLanguageMode: "NONE", status: "PUBLISHED", basePrices: { create: [{ chargeUnit: "ADULT", amount: "50", createdByUserId: owner.id }] }, availabilityPolicy: { create: { serviceMode: "DATE_ONLY", timeZone: "Africa/Cairo", localStartTime: "09:00", capacityMode: "UNLIMITED" } }, operatingSeasons: { create: { startDate: new Date("2099-01-01"), weekdays: [0, 1, 2, 3, 4, 5, 6] } } } });
+  const funding = new WalletFundingService(), proofs = new WalletProofService({ async put() {}, async get() { return Buffer.from("%PDF-fictional"); }, async remove() {} });
+  const method = await funding.saveMethod(company.id, owner.id, { name: "Fictional staff funding bank", kind: "BANK_TRANSFER", currencies: ["USD"], details: { Account: "Fictional test account" }, status: "PUBLISHED", reason: "Prepare fictional staff wallet regression" });
+  const revision = await db.walletPaymentMethodRevision.findFirstOrThrow({ where: { methodId: method.id } });
+  const proof = await proofs.upload(company.id, owner.id, "WALLET_TOP_UP", "fictional-proof.pdf", "application/pdf", Buffer.from(`%PDF-${randomUUID()}`));
+  const topUp = await funding.topUp(company.id, owner.id, { requestId: randomUUID(), methodRevisionId: revision.id, receiptId: proof.id, amount: "1000", currency: "USD", reference: randomUUID() });
+  await funding.decideTopUp(company.id, owner.id, topUp.id, { requestId: randomUUID(), expectedVersion: 0, decision: "APPROVE", gross: "1000", fee: "0", zeroFeesConfirmed: true, reason: "Verified fictional staff funding payment" });
+  const booking = await db.booking.create({ data: { partnerCompanyId: company.id, productId: product.id, businessRulesVersion: 2, serviceDate: new Date("2099-02-10"), adultCount: 2, leadGuestName: "Fictional guest", leadGuestPhone: "+201111111111", guestLanguageCode: "en", customerCollectionMode: "PARTNER", customerCurrencyCode: "USD", customerSellingAmount: "100", declaredPartnerCollectionAmount: "100", settlementCurrencyCode: "USD", createdByUserId: staff.id, updatedByUserId: staff.id } });
+  await db.authRateLimit.deleteMany({});
+  const server = createApp({ rateLimiter: (_req, _res, next) => next() }).listen(0, "127.0.0.1"); await once(server, "listening"); const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  try {
+    const login = await fetch(base + "/api/auth/sign-in/email", { method: "POST", headers: { "content-type": "application/json", origin: "http://localhost:3000" }, body: JSON.stringify({ email: staff.email, password }) }); assert.equal(login.status, 200, await login.clone().text());
+    const cookie = login.headers.getSetCookie().map(s => s.split(";")[0]).join("; "), headers = { cookie, origin: "http://localhost:3000", "content-type": "application/json" };
+    const context = await fetch(`${base}/api/partner/wallet/accounts/self/booking-context?bookingId=${booking.id}`, { headers }); assert.equal(context.status, 200, await context.clone().text()); const details = (await context.json() as { data: Record<string, unknown> }).data; assert.equal("available" in details, false); assert.equal("total" in details, false);
+    assert.equal((await fetch(base + "/api/partner/wallet/accounts/self", { headers })).status, 403);
+    const quoted = await fetch(`${base}/api/partner/bookings/drafts/${booking.id}/quote`, { headers }); assert.equal(quoted.status, 200, await quoted.clone().text()); const quote = (await quoted.json() as { data: { quoteToken: string } }).data;
+    const missingHotel = await fetch(`${base}/api/partner/bookings/drafts/${booking.id}/submit`, { method: "POST", headers, body: JSON.stringify({ version: 0, acknowledgeDuplicate: true, fundingSource: "WALLET", quoteToken: quote.quoteToken }) });
+    assert.equal(missingHotel.status, 409); assert.match(await missingHotel.text(), /Hotel name is required/);
+    assert.equal((await balance(db, company.id)).reserved, 0n);
+    await db.booking.update({ where: { id: booking.id }, data: { pickupHotelName: "Fictional Hotel" } });
+    const refreshedQuote = await fetch(`${base}/api/partner/bookings/drafts/${booking.id}/quote`, { headers }); assert.equal(refreshedQuote.status, 200, await refreshedQuote.clone().text());
+    const currentQuote = (await refreshedQuote.json() as { data: { quoteToken: string } }).data;
+    const submitted = await fetch(`${base}/api/partner/bookings/drafts/${booking.id}/submit`, { method: "POST", headers, body: JSON.stringify({ version: 0, acknowledgeDuplicate: true, fundingSource: "WALLET", quoteToken: currentQuote.quoteToken }) }); assert.equal(submitted.status, 200, await submitted.clone().text());
+    const wallet = await balance(db, company.id); assert.equal(wallet.reserved, 0n); assert.equal(wallet.total, 100000n);
+    assert.equal(await db.bookingWalletFunding.count({ where: { bookingId: booking.id } }), 0);
+    assert.equal((await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).approvalStatus, "SUBMITTED");
+  } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); await db.$disconnect(); }
+});

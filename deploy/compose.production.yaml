@@ -1,0 +1,123 @@
+name: fourth-piramida-production
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+x-application: &application
+  image: ${APP_IMAGE:?Set APP_IMAGE to the tested release image}
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 30s
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging: *logging
+  networks: [private]
+services:
+  postgres:
+    image: postgres:18.7-alpine3.23@sha256:339a86bf416979bb4d3d2e30a1f9e096e7302564faff4151b804cf53463059d5
+    restart: unless-stopped
+    mem_limit: ${POSTGRES_MEMORY_LIMIT:-1g}
+    cpus: ${POSTGRES_CPU_LIMIT:-1.0}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+    networks: [private]
+  migrate:
+    <<: *application
+    env_file: ${MIGRATE_ENV_FILE:-.env.migrate}
+    mem_limit: ${MIGRATE_MEMORY_LIMIT:-512m}
+    cpus: ${MIGRATE_CPU_LIMIT:-0.5}
+    restart: "no"
+    command: [node, packages/database/node_modules/prisma/build/index.js, migrate, deploy, --config, packages/database/prisma7.config.ts]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *application
+    env_file: ${API_ENV_FILE:-.env.api}
+    mem_limit: ${API_MEMORY_LIMIT:-768m}
+    cpus: ${API_CPU_LIMIT:-1.0}
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4000"
+      API_RUN_JOBS: "false"
+      PRODUCT_IMAGE_DIRECTORY: /app-data/product-images
+      TRUSTED_PROXY_IPS: 172.30.47.0/24
+    volumes: [product-images:/app-data/product-images, private-documents:/app-data/private-documents, legacy-product-images:/app-data/legacy-product-images:ro]
+    depends_on:
+      postgres: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:4000/ready",{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+  worker:
+    <<: *application
+    env_file: ${WORKER_ENV_FILE:-.env.worker}
+    mem_limit: ${WORKER_MEMORY_LIMIT:-512m}
+    cpus: ${WORKER_CPU_LIMIT:-0.5}
+    command: [node, apps/api/dist/worker.js]
+    environment:
+      PRODUCT_IMAGE_DIRECTORY: /app-data/product-images
+    volumes: [product-images:/app-data/product-images, private-documents:/app-data/private-documents]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, apps/api/dist/scripts/check-operations.js, --worker-only]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 180s
+  web:
+    <<: *application
+    env_file: ${WEB_ENV_FILE:-.env.web}
+    mem_limit: ${WEB_MEMORY_LIMIT:-768m}
+    cpus: ${WEB_CPU_LIMIT:-1.0}
+    command: [node, apps/web/node_modules/next/dist/bin/next, start, apps/web, --port, "3000", --hostname, 0.0.0.0]
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      WEB_TRUST_PROXY: "true"
+    volumes: [legacy-product-images:/app/apps/web/public/uploads/products:ro]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:3000/login",{signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+  edge:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    mem_limit: ${EDGE_MEMORY_LIMIT:-128m}
+    cpus: ${EDGE_CPU_LIMIT:-0.5}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", caddy-data:/data, caddy-config:/config]
+    depends_on:
+      web: {condition: service_healthy}
+    logging: *logging
+    networks: [private]
+volumes:
+  postgres-data:
+  product-images:
+  private-documents:
+  legacy-product-images:
+  caddy-data:
+  caddy-config:
+networks:
+  private:
+    ipam:
+      config: [{subnet: 172.30.47.0/24}]

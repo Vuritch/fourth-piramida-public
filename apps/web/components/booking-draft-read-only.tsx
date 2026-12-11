@@ -1,0 +1,14 @@
+"use client";
+import { useEffect, useState } from "react";
+import { requestErrorMessage, apiFetch } from "@/lib/api-fetch";
+import { Can } from "@/components/access-provider";
+import { T, useT } from "@/components/localization-provider";
+import { EditorDialog } from "@/components/editor-dialog";
+import { BookingDocumentsWorkspace } from "@/components/booking-document-panel";
+import { Button } from "@/components/ui/button";
+type Draft = { id: string; officialReference: string | null; serviceDate: string | null; leadGuestName: string | null; leadGuestEmail: string | null; leadGuestPhone: string | null; adultCount: number; childCount: number; infantCount: number; pickupHotelName: string | null; roomNumber: string | null; notes: string | null; approvalStatus: string };
+export function BookingDraftReadOnly({ mode, bookingId, onClose }: { mode: "platform" | "partner"; bookingId: string; onClose: () => void }) {
+  const t = useT(), base = `/api/${mode}/bookings`, [draft, setDraft] = useState<Draft | null>(null), [error, setError] = useState(""), [retry, setRetry] = useState(0);
+  useEffect(() => { const controller = new AbortController(); setError(""); void apiFetch<Draft>(`${base}/drafts/${bookingId}`, { signal: controller.signal }).then(setDraft).catch(e => { if (!controller.signal.aborted) setError(requestErrorMessage(e, "Unable to load booking.")); }); return () => controller.abort(); }, [base, bookingId, retry]);
+  return <EditorDialog title={draft?.officialReference ?? t("Booking details")} description={t("Your role allows you to view this booking. Editing requires additional permission from your workspace owner.")} onClose={onClose} footer={<Button type="button" variant="outline" onClick={onClose}><T source="Close" /></Button>}><div className="space-y-5">{error ? <div role="alert" className="space-y-3 text-sm text-destructive">{t(error)}<Button type="button" onClick={() => setRetry(n => n + 1)}><T source="Retry" /></Button></div> : !draft ? <p role="status"><T source="Loading booking…" /></p> : <><dl className="grid gap-4 sm:grid-cols-2">{[["Guest name", draft.leadGuestName], ["Email", draft.leadGuestEmail], ["Phone", draft.leadGuestPhone], ["Service date", draft.serviceDate], ["Hotel", draft.pickupHotelName], ["Room number", draft.roomNumber], ["Adults", draft.adultCount], ["Children", draft.childCount], ["Infants", draft.infantCount], ["Status", draft.approvalStatus]].map(([label, value]) => <div className="rounded-xl border bg-card p-3" key={label}><dt className="text-xs text-muted-foreground">{t(String(label))}</dt><dd className="mt-1 break-words text-sm font-medium">{value ?? "—"}</dd></div>)}</dl>{draft.notes && <p className="whitespace-pre-wrap rounded-xl bg-muted p-4 text-sm">{draft.notes}</p>}<Can permission="bookings.documents"><BookingDocumentsWorkspace base={base} bookingId={bookingId} /></Can></>}</div></EditorDialog>;
+}
